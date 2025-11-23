@@ -5,9 +5,9 @@ import java.util.Collections;
 import java.util.List;
 
 public class Base {
-    private final String code;
-    private final int holdingCapacity;
-    private final List<String> holdings = new ArrayList<>(); // store Aid strings for simplicity
+    private  String code;
+    private  int holdingCapacity;
+    private  List<String> holdings = new ArrayList<>(); // store Aid strings for simplicity
     private String commanderServiceNumber;
 
     public Base(String code, int holdingCapacity) {
@@ -17,6 +17,10 @@ public class Base {
 
     public String getCode() {
         return code;
+    }
+
+    public void setHoldings(List<String> holdings){
+        this.holdings = holdings;
     }
 
     public int getHoldingCapacity() {

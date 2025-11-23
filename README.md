@@ -25,7 +25,11 @@ Requirements:
 - This project uses local MySQL server, its not configured for containerized MySQL server 
 
 
-How to run:
+How to run CLI locally?
+1. mvn clean compile
+2. mvn exec:java -Dexec.mainClass="com.airforce.app.app.Main"
+
+How to run tests:
 1. Build & run unit/integration tests:
 mvn clean test
 

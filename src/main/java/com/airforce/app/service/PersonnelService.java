@@ -12,7 +12,7 @@ public class PersonnelService {
         this.dao = dao;
     }
 
-    public void addAviator(Aviator a) throws SQLException {
+    public void registerPersonel(Aviator a) throws SQLException {
         dao.saveAviator(a);
     }
 }

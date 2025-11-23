@@ -1,86 +1,7 @@
-// package com.airforce.app.dao;
-
-// import com.airforce.app.model.Aircraft;
-// import com.airforce.app.model.Fighter;
-
-// import com.airforce.app.dao.AircraftDao;
-// import com.airforce.app.dao.DataSourceProvider;
-
-// import org.junit.jupiter.api.*;
-
-// import javax.sql.DataSource;
-// import java.sql.Connection;
-// import java.sql.PreparedStatement;
-// import java.util.List;
-
-// import static org.junit.jupiter.api.Assertions.*;
-
-// public class AircraftDaoIntegrationTest {
-//     static String url = "jdbc:mysql://localhost:3306/airforce";
-//     private static DataSource ds = DataSourceProvider.create(url, "root", "ST_Proj123!");;
-//     private static AircraftDao dao;
-
-//     @BeforeAll
-//     public static void setUp() throws Exception {
-//         mysql.start();
-//         ds = DataSourceProvider.create(mysql.getJdbcUrl(), mysql.getUsername(), mysql.getPassword());
-//         dao = new AircraftDao(ds);
-//         dao.initSchema();
-//     }
-
-//     @AfterAll
-//     public static void tearDown() {
-//         mysql.stop();
-//     }
-
-//     @Test
-//     public void findByBaseCode_returnsOnlyThatBaseAircraft() throws Exception {
-//         try (Connection c = ds.getConnection()) {
-//             try (PreparedStatement ps = c
-//                     .prepareStatement("INSERT INTO bases(code, holding_capacity) VALUES (?, ?), (?, ?)")) {
-//                 ps.setString(1, "B1");
-//                 ps.setInt(2, 5);
-//                 ps.setString(3, "B2");
-//                 ps.setInt(4, 5);
-//                 ps.executeUpdate();
-//             }
-//             try (PreparedStatement ps = c.prepareStatement(
-//                     "INSERT INTO aircraft(aid,type,flight_hours,base_code) VALUES (?, ?, ?, ?), (?, ?, ?, ?)")) {
-//                 ps.setString(1, "IAA1");
-//                 ps.setString(2, "Fighter");
-//                 ps.setLong(3, 10);
-//                 ps.setString(4, "B1");
-//                 ps.setString(5, "IAA2");
-//                 ps.setString(6, "Transport");
-//                 ps.setLong(7, 20);
-//                 ps.setString(8, "B2");
-//                 ps.executeUpdate();
-//             }
-//         }
-
-//         List<Aircraft> list = dao.findByBaseCode("B1");
-//         assertEquals(1, list.size());
-//         assertEquals("IAA1", list.get(0).getAid());
-//     }
-
-//     @Test
-//     public void assignToBase_updatesBaseCode() throws Exception {
-//         Fighter f = new Fighter("IAZ9", 2, 1000, true);
-//         dao.save(f);
-//         dao.assignToBase("IAZ9", "B1");
-//         Aircraft found = dao.findByAid("IAZ9");
-//         assertNotNull(found);
-//     }
-// }
-
 package com.airforce.app.dao;
 
-import com.airforce.app.model.Aircraft;
-import com.airforce.app.model.Fighter;
-
-import com.airforce.app.dao.AircraftDao;
-import com.airforce.app.dao.DataSourceProvider;
-
+import com.airforce.app.TestDataSourceProvider;
+import com.airforce.app.model.*;
 import org.junit.jupiter.api.*;
 
 import javax.sql.DataSource;
@@ -88,83 +9,157 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class AircraftDaoIT {
-
-    static String url = "jdbc:mysql://localhost:3306/airforce?createDatabaseIfNotExist=true&serverTimezone=UTC";
 
     private static DataSource ds;
     private static AircraftDao dao;
+    private static BaseDao baseDao;
+    private static PersonnelDao personnelDao;
 
     @BeforeAll
-    public static void setUp() throws Exception {
-
-        // Direct real MySQL connection
-        ds = DataSourceProvider.create(url, "root", "ST_Proj123!");
-
+    static void setup() throws Exception {
+        ds = TestDataSourceProvider.createFreshH2();
         dao = new AircraftDao(ds);
-
-        // Create schema tables
-        dao.initSchema();
+        baseDao = new BaseDao(ds);
+        personnelDao = new PersonnelDao(ds);
 
         try (Connection c = ds.getConnection()) {
+            InitScript.run(c);
+
+            // clean old data
+            c.prepareStatement("DELETE FROM fighter_details").executeUpdate();
+            c.prepareStatement("DELETE FROM transport_details").executeUpdate();
+            c.prepareStatement("DELETE FROM chopper_details").executeUpdate();
+            c.prepareStatement("DELETE FROM reconnaissance_details").executeUpdate();
             c.prepareStatement("DELETE FROM flying_records").executeUpdate();
             c.prepareStatement("DELETE FROM aircraft").executeUpdate();
             c.prepareStatement("DELETE FROM bases").executeUpdate();
             c.prepareStatement("DELETE FROM aviators").executeUpdate();
         }
 
+        // Insert default commander to satisfy FK for bases
+        personnelDao.saveAviator(new Aviator("CMD001", "Commander One"));
     }
 
-    @Test
-    public void findByBaseCode_returnsOnlyThatBaseAircraft() throws Exception {
-
-        // Insert test data
-        try (Connection c = ds.getConnection()) {
-
-            // insert bases
-            try (PreparedStatement ps = c
-                    .prepareStatement("INSERT INTO bases(code, holding_capacity) VALUES (?, ?), (?, ?)")) {
-                ps.setString(1, "B1");
-                ps.setInt(2, 5);
-                ps.setString(3, "B2");
-                ps.setInt(4, 5);
-                ps.executeUpdate();
-            }
-
-            // insert aircraft
-            try (PreparedStatement ps = c.prepareStatement(
-                    "INSERT INTO aircraft(aid,type,flight_hours,base_code) VALUES (?, ?, ?, ?), (?, ?, ?, ?)")) {
-                ps.setString(1, "IAA1");
-                ps.setString(2, "Fighter");
-                ps.setLong(3, 10);
-                ps.setString(4, "B1");
-
-                ps.setString(5, "IAA2");
-                ps.setString(6, "Transport");
-                ps.setLong(7, 20);
-                ps.setString(8, "B2");
-
-                ps.executeUpdate();
-            }
-        }
-
-        List<Aircraft> list = dao.findByBaseCode("B1");
-
-        assertEquals(1, list.size());
-        assertEquals("IAA1", list.get(0).getAid());
-    }
-
-    @Test
-    public void assignToBase_updatesBaseCode() throws Exception {
-        Fighter f = new Fighter("IAZ9", 2, 1000, true);
+    // -------------------------------------------------------------
+    // 1. FIGHTER SAVE + LOAD
+    // -------------------------------------------------------------
+    @Test @Order(1)
+    void testSaveAndFind_Fighter() throws Exception {
+        // Base required -> aircraft base is null so no FK violation
+        Fighter f = new Fighter("F100", 2, 500, true);
         dao.save(f);
 
-        dao.assignToBase("IAZ9", "B1");
+        Aircraft loaded = dao.findByAid("F100");
 
-        Aircraft found = dao.findByAid("IAZ9");
-        assertNotNull(found);
-        assertEquals("B1", found.getBaseCode());
+        assertThat(loaded).isInstanceOf(Fighter.class);
+        Fighter ff = (Fighter) loaded;
+
+        assertThat(ff.getAid()).isEqualTo("F100");
+        assertThat(ff.hasAfterburner()).isTrue();
+    }
+
+    // -------------------------------------------------------------
+    // 2. TRANSPORT SAVE + LOAD
+    // -------------------------------------------------------------
+    @Test @Order(2)
+    void testSaveAndFind_Transport() throws Exception {
+        Transport t = new Transport("T200", 4, 900, 3000);
+        dao.save(t);
+
+        Aircraft loaded = dao.findByAid("T200");
+
+        assertThat(loaded).isInstanceOf(Transport.class);
+        assertThat(((Transport) loaded).getPayloadCapacityKg()).isEqualTo(3000);
+    }
+
+    // -------------------------------------------------------------
+    // 3. UPSERT TEST
+    // -------------------------------------------------------------
+    @Test @Order(3)
+    void testUpsertUpdatesSubtypeDetails() throws Exception {
+        Fighter f = new Fighter("F300", 2, 600, true);
+        dao.save(f);
+
+        Fighter updated = new Fighter("F300", 2, 600, false);
+        dao.save(updated);
+
+        Fighter loaded = (Fighter) dao.findByAid("F300");
+
+        assertThat(loaded.hasAfterburner()).isFalse();
+    }
+
+    // -------------------------------------------------------------
+    // 4. ASSIGN TO BASE (requires base to exist)
+    // -------------------------------------------------------------
+    @Test @Order(4)
+    void testAssignToBase() throws Exception {
+        // create base
+        Base b = new Base("B1", 10);
+        b.setCommander("CMD001");
+        baseDao.save(b);
+
+        Transport t = new Transport("T999", 4, 800, 2000);
+        dao.save(t);
+
+        dao.assignToBase("T999", "B1");
+
+        Aircraft loaded = dao.findByAid("T999");
+        assertThat(loaded.getBaseCode()).isEqualTo("B1");
+    }
+
+    // -------------------------------------------------------------
+    // 5. FIND BY BASE → requires base, then aircraft
+    // -------------------------------------------------------------
+    @Test @Order(5)
+    void testFindByBaseCode_minimalObject() throws Exception {
+        // Create base BX
+        Base bx = new Base("BX", 10);
+        bx.setCommander("CMD001");
+        baseDao.save(bx);
+
+        Fighter f = new Fighter("F111", 2, 500, true);
+        f.setBaseCode("BX");
+        dao.save(f);
+
+        List<Aircraft> list = dao.findByBaseCode("BX");
+
+        assertThat(list).hasSize(1);
+        assertThat(list.get(0).getAid()).isEqualTo("F111");
+        assertThat(list.get(0).getType()).isEqualTo("Fighter");
+    }
+
+    // -------------------------------------------------------------
+    // 6. FULL FIND → requires base B555
+    // -------------------------------------------------------------
+    @Test @Order(6)
+    void testFindFullByBaseCode_fullSubtypeReconstruction() throws Exception {
+        // Create base B555
+        Base b = new Base("B555", 10);
+        b.setCommander("CMD001");
+        baseDao.save(b);
+
+        Transport t = new Transport("TX1", 2, 700, 5000);
+        t.setBaseCode("B555");
+        dao.save(t);
+
+        List<Aircraft> list = dao.findFullByBaseCode("B555");
+
+        assertThat(list).hasSize(1);
+
+        Transport tt = (Transport) list.get(0);
+        assertThat(tt.getPayloadCapacityKg()).isEqualTo(5000);
+    }
+
+    // -------------------------------------------------------------
+    // 7. FIND BY AID - NOT FOUND
+    // -------------------------------------------------------------
+    @Test @Order(7)
+    void testFindByAid_NotFound() throws Exception {
+        Aircraft a = dao.findByAid("UNKNOWN_ABC");
+        assertThat(a).isNull();
     }
 }

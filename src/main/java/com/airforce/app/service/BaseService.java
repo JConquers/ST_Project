@@ -19,19 +19,22 @@ public class BaseService {
         this.ds = ds;
     }
 
+    public void registerBase(Base b) throws SQLException {
+        baseDao.save(b);
+    }
+
     public void deployAircraftToBase(String aid, String baseCode) throws SQLException {
         try (Connection c = ds.getConnection()) {
             boolean auto = c.getAutoCommit();
             c.setAutoCommit(false);
             try {
-                aircraftDao.assignToBase(aid, baseCode);
                 Base b = baseDao.findByCode(baseCode);
                 if (b == null)
                     throw new IllegalStateException("Base not found");
                 if (!b.canAccept())
                     throw new IllegalStateException("Base is full");
-                // Note: intentionally not persisting base holdings to db; the primary
-                // persistence is aircraft.base_code
+                
+                aircraftDao.assignToBase(aid, baseCode);
                 c.commit();
             } catch (Exception ex) {
                 c.rollback();
@@ -41,4 +44,6 @@ public class BaseService {
             }
         }
     }
+
+    
 }

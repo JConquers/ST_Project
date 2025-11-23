@@ -24,4 +24,25 @@ public class AircraftService {
     public Aircraft findByAid(String aid) throws SQLException {
         return dao.findByAid(aid);
     }
+
+    public List<Aircraft> listAircraftNeedingOverhaulAtBase(String baseCode) throws SQLException {
+        return dao.findFullByBaseCode(baseCode)
+                .stream()
+                .filter(Aircraft::needsOverhaul)
+                .toList();
+    }
+
+    public void performOverhaul(String aid) throws SQLException {
+        Aircraft a = dao.findByAid(aid);
+        if (a == null)
+            throw new IllegalArgumentException("Aircraft not found: " + aid);
+
+        if (a.isUnderMaintenance()) 
+            throw new IllegalStateException("Aircraft is already under maintenance");
+
+        a.performOverhaul(); 
+
+        dao.save(a); 
+    }
+
 }

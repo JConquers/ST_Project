@@ -26,7 +26,7 @@ public abstract class Aircraft {
         this.numOfOverhaulsDone = 0;
         this.lastOverhaulAt = Instant.now();
         this.underMaintenance = false;
-        this.baseCode = "no_base";
+        this.baseCode = null;
     }
 
     public String getAid() {
@@ -39,6 +39,17 @@ public abstract class Aircraft {
 
     public long getFlightHours() {
         return flightHours;
+    }
+
+    public long getMaxTimeBetweenOverhaul(){
+        return this.maxTimeBetweenOverhaulHours;
+    }
+
+    public int getNumberOfOverhaulsDone(){
+        return this.numOfOverhaulsDone;
+    }
+    public void setNumberOfOverhaulsDone(int ov){
+        this.numOfOverhaulsDone = ov;
     }
 
     public String getBaseCode() {
@@ -73,7 +84,8 @@ public abstract class Aircraft {
         if (underMaintenance)
             return;
         underMaintenance = true;
-        numOfOverhaulsDone++;
+        this.numOfOverhaulsDone++;
+        System.out.println("updated num ofoverhuals: "+ this.numOfOverhaulsDone);
         flightHours = 0;
         lastOverhaulAt = Instant.now();
         underMaintenance = false;

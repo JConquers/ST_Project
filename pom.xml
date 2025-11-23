@@ -1,121 +1,3 @@
-<!-- <project xmlns="http://maven.apache.org/POM/4.0.0"
-xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
-http://maven.apache.org/maven-v4_0_0.xsd">
-<modelVersion>4.0.0</modelVersion>
-<groupId>com.airforce</groupId>
-<artifactId>airforce-db</artifactId>
-<version>1.0-SNAPSHOT</version>
-<properties>
-<maven.compiler.source>17</maven.compiler.source>
-<maven.compiler.target>17</maven.compiler.target>
-<junit.version>5.9.2</junit.version>
-<testcontainers.version>1.19.0</testcontainers.version>
-<pitest.version>1.9.11</pitest.version>
-</properties>
-
-
-<dependencies>
-
-<dependency>
-  <groupId>mysql</groupId>
-  <artifactId>mysql-connector-java</artifactId>
-  <version>8.0.34</version>
-</dependency>
-
-
-
-
-
-</dependency>
-<dependency>
-<groupId>org.junit.jupiter</groupId>
-<artifactId>junit-jupiter-api</artifactId>
-<version>${junit.version}</version>
-<scope>test</scope>
-</dependency>
-<dependency>
-<groupId>org.junit.jupiter</groupId>
-<artifactId>junit-jupiter-engine</artifactId>
-<version>${junit.version}</version>
-<scope>test</scope>
-</dependency>
-<dependency>
-<groupId>org.testcontainers</groupId>
-<artifactId>testcontainers</artifactId>
-<version>${testcontainers.version}</version>
-<scope>test</scope>
-</dependency>
-<dependency>
-<groupId>org.testcontainers</groupId>
-<artifactId>mysql</artifactId>
-<version>${testcontainers.version}</version>
-<scope>test</scope>
-</dependency>
-<dependency>
-<groupId>org.assertj</groupId>
-<artifactId>assertj-core</artifactId>
-<version>3.24.2</version>
-<scope>test</scope>
-</dependency>
-<dependency>
-<groupId>org.mockito</groupId>
-<artifactId>mockito-core</artifactId>
-<version>5.2.0</version>
-<scope>test</scope>
-</dependency>
-<dependency>
-<groupId>com.h2database</groupId>
-<artifactId>h2</artifactId>
-<version>2.1.214</version>
-</dependency>
-</dependencies>
-
-
-<build>
-<plugins>
-<plugin>
-<groupId>org.apache.maven.plugins</groupId>
-<artifactId>maven-compiler-plugin</artifactId>
-<version>3.11.0</version>
-<configuration>
-<source>${maven.compiler.source}</source>
-<target>${maven.compiler.target}</target>
-</configuration>
-</plugin>
-<plugin>
-<groupId>org.pitest</groupId>
-<artifactId>pitest-maven</artifactId>
-<version>${pitest.version}</version>
-<configuration>
-<targetClasses>
-<param>com.airforce.app.*</param>
-</targetClasses>
-<targetTests>
-<param>com.airforce.app.*</param>
-</targetTests>
-<mutators>
-<mutator>INVERT_NEGS</mutator>
-<mutator>ARITHMETIC</mutator>
-<mutator>CONDITIONALS_BOUNDARY</mutator>
-</mutators>
-<avoidCallsTo>
-<param>org.testcontainers</param>
-</avoidCallsTo>
-</configuration>
-</plugin>
-<plugin>
-<groupId>org.apache.maven.plugins</groupId>
-<artifactId>maven-surefire-plugin</artifactId>
-<version>3.0.0-M8</version>
-<configuration>
-<useSystemClassLoader>false</useSystemClassLoader>
-</configuration>
-</plugin>
-</plugins>
-</build>
-</project> -->
-
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
@@ -143,7 +25,7 @@ http://maven.apache.org/maven-v4_0_0.xsd">
             <version>8.3.0</version>
         </dependency>
 
-        <!-- H2 for tests -->
+        <!-- H2 for testing -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
@@ -158,7 +40,6 @@ http://maven.apache.org/maven-v4_0_0.xsd">
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
-
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
@@ -182,18 +63,18 @@ http://maven.apache.org/maven-v4_0_0.xsd">
             <scope>test</scope>
         </dependency>
 
+        <!-- PIT JUnit 5 plugin -->
+        <dependency>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-junit5-plugin</artifactId>
+            <version>1.1.0</version>
+        </dependency>
     </dependencies>
 
     <build>
         <plugins>
-            <!-- Needed for PIT to run JUnit 5 tests -->
-            <plugin>
-                <groupId>org.pitest</groupId>
-                <artifactId>pitest-junit5-plugin</artifactId>
-                <version>1.1.0</version>
-            </plugin>
 
-            <!-- Java compiler -->
+            <!-- Java Compiler -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -204,72 +85,67 @@ http://maven.apache.org/maven-v4_0_0.xsd">
                 </configuration>
             </plugin>
 
-            <!-- PIT Mutation Testing -->
-            <plugin>
-    <groupId>org.pitest</groupId>
-    <artifactId>pitest-maven</artifactId>
-    <version>${pitest.version}</version>
-
-    <dependencies>
-        <dependency>
-            <groupId>org.pitest</groupId>
-            <artifactId>pitest-junit5-plugin</artifactId>
-            <version>1.1.0</version>
-        </dependency>
-    </dependencies>
-
-    <configuration>
-        <!-- ONLY mutate business logic (model + service) -->
-        <targetClasses>
-            <param>com.airforce.app.model.*</param>
-            <param>com.airforce.app.service.*</param>
-        </targetClasses>
-
-        <!-- ONLY run unit tests -->
-        <targetTests>
-            <param>com.airforce.app.model.*Test</param>
-            <param>com.airforce.app.service.*Test</param>
-        </targetTests>
-
-        <!-- Exclude everything that is not a unit test -->
-        <excludedTestClasses>
-            <param>**/*IT*</param>
-            <param>**/*Integration*</param>
-            <param>**/dao/*</param>
-        </excludedTestClasses>
-
-        <!-- Avoid DB calls -->
-        <avoidCallsTo>
-            <param>java.sql</param>
-            <param>javax.sql</param>
-            <param>org.testcontainers</param>
-        </avoidCallsTo>
-
-        <mutators>
-            <mutator>NEGATE_CONDITIONALS</mutator>
-            <mutator>MATH</mutator>
-            <mutator>INCREMENTS</mutator>
-        </mutators>
-
-        <!-- Make PIT stable on Linux -->
-        <jvmArgs>
-            <jvmArg>-Xmx1G</jvmArg>
-            <jvmArg>--add-opens=java.base/java.util=ALL-UNNAMED</jvmArg>
-            <jvmArg>--add-opens=java.base/java.lang=ALL-UNNAMED</jvmArg>
-        </jvmArgs>
-
-        <threads>1</threads>
-    </configuration>
-</plugin>
-
-            <!-- JUnit 5 Test Runner -->
+            <!-- Run ALL tests (unit + IT) -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.0.0-M8</version>
                 <configuration>
+                    <includes>
+                        <include>**/*Test.java</include>
+                        <include>**/*IT.java</include>
+                    </includes>
                     <useSystemClassLoader>false</useSystemClassLoader>
-                    <useModulePath>false</useModulePath>
+                </configuration>
+            </plugin>
+
+            <!-- PIT Mutation Testing -->
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>${pitest.version}</version>
+
+                <configuration>
+                    <!-- Mutate all real code -->
+                    <targetClasses>
+                        <param>com.airforce.app.model.*</param>
+                        <param>com.airforce.app.service.*</param>
+                        <param>com.airforce.app.dao.*</param>
+                    </targetClasses>
+
+                    <!-- Run ALL tests (unit + integration) -->
+                    <targetTests>
+                        <param>com.airforce.app.*Test</param>
+                        <param>com.airforce.app.*IT</param>
+                        <param>com.airforce.app.**</param>
+                    </targetTests>
+
+                    <!-- DO NOT avoid SQL: integration-level mutation must hit DB -->
+                    <!-- <avoidCallsTo> (REMOVE ENTIRE BLOCK) -->
+
+                    <mutators>
+                        <!-- Unit-level -->
+                        <mutator>NEGATE_CONDITIONALS</mutator>
+                        <mutator>MATH</mutator>
+                        <mutator>INCREMENTS</mutator>
+
+                        <!-- Integration-level -->
+                        <mutator>VOID_METHOD_CALLS</mutator>
+                        <mutator>PRIMITIVE_RETURNS</mutator>
+                        <mutator>REMOVE_CONDITIONALS_EQUAL_IF</mutator>
+                        <mutator>NULL_RETURNS</mutator>
+                        <mutator>FALSE_RETURNS</mutator>
+                        <mutator>EMPTY_RETURNS</mutator>
+                        <mutator>TRUE_RETURNS</mutator>
+                    </mutators>
+
+                    <jvmArgs>
+                        <jvmArg>-Xmx1G</jvmArg>
+                        <jvmArg>--add-opens=java.base/java.util=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=java.base/java.lang=ALL-UNNAMED</jvmArg>
+                    </jvmArgs>
+
+                    <threads>1</threads>
                 </configuration>
             </plugin>
 
