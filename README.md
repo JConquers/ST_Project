@@ -21,7 +21,7 @@ Mutation operator used:
 
 
 Requirements:
-- Java 17+
+- Java 17 (<21)
 - Maven 3.6+
 - This project uses local MySQL server(not configured for containerized MySQL server) 
 
