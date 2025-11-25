@@ -37,6 +37,7 @@ In the root directory of this repo run the following:
 2. `mvn exec:java -Dexec.mainClass="com.airforce.app.app.Main"`
 
 ### How to run tests:
+
 1. Build & run unit/integration tests:
 
 `mvn clean test`
@@ -50,6 +51,7 @@ In the root directory of this repo run the following:
 `mvn  pitest:mutationCoverage`
 
 ### To delete build files: 
+
 `mvn clean`
 
 Reports will appear under `target/pit-reports/index.html`.                                                                                                                     
