@@ -37,6 +37,10 @@ mvn clean test
 2. Run PIT mutation testing:
 mvn org.pitest:pitest-maven:mutationCoverage
 
+(or)
+
+mvn -q pitest:mutationCoverage
+
 3. To delete build files: mvn clean
 
 Reports will appear under `target/pit-reports`.                                                                                                                     
