@@ -1,46 +1,55 @@
 # AirforceDB - A CLI based management system for Air Forces
 
 
-This repository is a consistent, runnable starter project for the AirforceDB
-assignment and is designed for mutation testing with PIT.
+A low scake CLI based management system for an airforce. This repoistory includes both the code to run the CLI and tests. Here we employ mutaion testing at unit and integration level. 
 
 
 Features:
 - Full model hierarchy: Aircraft subtypes, Personnel (Aviator, Commander)
-- DAO layer with SQL schema and explicit JDBC code
+- DAO layer with SQL schema and JDBC code
 - Service layer with transactional flows
-- Utilities for validation and time calculations
-- Tests: unit tests (model-level) and integration tests (Testcontainers + MySQL)
+- Tests: unit tests (model-level) and integration tests (DAO and Service layers)
 - POM configured for PIT mutation testing
 
+App(cli based usage) <--> Service <--> Dao (data access object) <--> MySQL
 
-Included mutation operator targets:
-- Unit-level: ARITHMETIC, INVERT_NEGS, RELATIONAL
-- Integration-level: SQL WHERE removal, METHOD_CALL_REMOVAL (skipping DAO persistence), TRANSACTION removal
+
+Mutation operator used:
+- Unit-level: MATH, INCREMENTS, NEGATE_CONDITIONALS
+- Integration-level: VOID_METHOD_CALLS, PRIMITIVE_RETURNS, REMOVE_CONDITIONALS_EQUAL_IF, NULL_RETURNS, FALSE_RETURNS, EMPTY_RETURNS, TRUE_RETURNS
+
 
 
 Requirements:
 - Java 17+
 - Maven 3.6+
-- This project uses local MySQL server, its not configured for containerized MySQL server 
+- This project uses local MySQL server(not configured for containerized MySQL server) 
 
 
-How to run CLI locally?
-1. mvn clean compile
-2. mvn exec:java -Dexec.mainClass="com.airforce.app.app.Main"
+## After cloning this repository,
 
-How to run tests:
+In the root directory of this repo run the following:
+
+### How to run CLI locally?
+
+1. `mvn clean compile`
+
+2. `mvn exec:java -Dexec.mainClass="com.airforce.app.app.Main"`
+
+### How to run tests:
 1. Build & run unit/integration tests:
-mvn clean test
 
+`mvn clean test`
 
 2. Run PIT mutation testing:
-mvn org.pitest:pitest-maven:mutationCoverage
+
+`mvn org.pitest:pitest-maven:mutationCoverage`
 
 (or)
 
-mvn -q pitest:mutationCoverage
+`mvn  pitest:mutationCoverage`
 
-3. To delete build files: mvn clean
+### To delete build files: 
+`mvn clean`
 
-Reports will appear under `target/pit-reports`.                                                                                                                     
+Reports will appear under `target/pit-reports/index.html`.                                                                                                                     
